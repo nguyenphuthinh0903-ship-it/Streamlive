@@ -1,0 +1,1286 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>StreamDeck Open — 107 Keys</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --dock-scale: 1;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100vw;
+      height: 100dvh;
+      overflow: hidden;
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      color: #eef6ff;
+      background: linear-gradient(135deg, #061330 0%, #0a2463 52%, #09183d 100%);
+      user-select: none;
+    }
+
+    .font-mono-code {
+      font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+    }
+
+    .deck-viewport {
+      width: 100%;
+      height: 100dvh;
+      padding: clamp(8px, 1.4vw, 18px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+
+    /* Landscape phone-style dark-blue glass chassis */
+    .phone-deck {
+      position: relative;
+      width: min(1240px, 100%);
+      height: min(720px, 100%);
+      border-radius: 28px;
+      background: linear-gradient(155deg, rgba(16, 46, 118, 0.72), rgba(7, 19, 51, 0.92));
+      border: 1px solid rgba(147, 197, 253, 0.24);
+      box-shadow:
+        0 28px 80px rgba(2, 8, 28, 0.75),
+        inset 0 1px 0 rgba(255, 255, 255, 0.18);
+      backdrop-filter: blur(20px);
+      display: grid;
+      grid-template-columns: minmax(295px, 38%) 1fr;
+      gap: clamp(12px, 1.6vw, 20px);
+      padding: clamp(14px, 1.8vw, 22px);
+      overflow: hidden;
+    }
+
+    @media (max-width: 840px) {
+      .phone-deck {
+        grid-template-columns: 1fr;
+        grid-template-rows: auto 1fr;
+        height: 100%;
+        border-radius: 20px;
+      }
+    }
+
+    .left-col {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 12px;
+      min-height: 0;
+      padding: 14px 16px;
+      border-radius: 22px;
+      background: rgba(8, 25, 68, 0.52);
+      border: 1px solid rgba(147, 197, 253, 0.16);
+    }
+
+    .right-col {
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+      gap: 10px;
+      padding: 14px 16px;
+      border-radius: 22px;
+      background: rgba(8, 25, 68, 0.45);
+      border: 1px solid rgba(147, 197, 253, 0.16);
+    }
+
+    .status-line {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 11px;
+      color: #bfdbfe;
+      padding: 6px 10px;
+      border-radius: 999px;
+      background: rgba(4, 14, 40, 0.55);
+      border: 1px solid rgba(147, 197, 253, 0.16);
+    }
+
+    .status-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 999px;
+      background: #fb7185;
+      flex-shrink: 0;
+    }
+
+    .status-dot.online {
+      background: #34d399;
+      box-shadow: 0 0 8px rgba(52, 211, 153, 0.8);
+    }
+
+    .clock-wrap {
+      display: flex;
+      align-items: baseline;
+      gap: 6px;
+      margin-top: 6px;
+    }
+
+    .clock-hm {
+      font-size: clamp(46px, 5.4vw, 68px);
+      font-weight: 800;
+      letter-spacing: -0.04em;
+      line-height: 1;
+      color: #ffffff;
+    }
+
+    .clock-sec {
+      font-size: 18px;
+      font-weight: 600;
+      color: #93c5fd;
+    }
+
+    .hw-chip {
+      margin-top: 8px;
+      padding: 6px 10px;
+      border-radius: 12px;
+      background: rgba(4, 14, 40, 0.58);
+      border: 1px solid rgba(147, 197, 253, 0.15);
+      font-size: 11px;
+      color: #dbeafe;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .gauges-row {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 9px;
+    }
+
+    .gauge-pill {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 10px;
+      border-radius: 16px;
+      background: rgba(5, 19, 54, 0.72);
+      border: 1px solid rgba(147, 197, 253, 0.18);
+      min-width: 0;
+    }
+
+    .gauge-pill svg {
+      width: 40px;
+      height: 40px;
+      flex-shrink: 0;
+      transform: rotate(-90deg);
+    }
+
+    .gauge-ring {
+      transition: stroke-dashoffset 0.45s ease;
+    }
+
+    .deck-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      border: 1px solid rgba(147, 197, 253, 0.22);
+      background: rgba(12, 37, 98, 0.7);
+      color: #e0f2fe;
+      border-radius: 11px;
+      padding: 6px 10px;
+      font-size: 12px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: transform 0.18s cubic-bezier(0.34, 1.56, 0.64, 1), background 0.15s ease;
+    }
+
+    .btn:hover {
+      background: rgba(29, 78, 216, 0.75);
+      transform: translateY(-1px);
+    }
+
+    .btn:active {
+      transform: scale(0.93);
+    }
+
+    .btn.active {
+      background: #38bdf8;
+      border-color: #38bdf8;
+      color: #04132e;
+      font-weight: 700;
+    }
+
+    .tiles-scroll {
+      flex: 1;
+      min-height: 0;
+      overflow-y: auto;
+      overflow-x: hidden;
+      padding-right: 2px;
+      scrollbar-width: thin;
+      scrollbar-color: rgba(147, 197, 253, 0.35) transparent;
+    }
+
+    .grid-4x2 {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      grid-template-rows: repeat(2, minmax(0, 1fr));
+      gap: clamp(10px, 1.4vw, 16px);
+      height: 100%;
+    }
+
+    .grid-all-107 {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(98px, 1fr));
+      gap: 10px;
+    }
+
+    /* Glossy Rounded-Square App Icon Tile + macOS Dock Motion */
+    .app-tile {
+      position: relative;
+      overflow: hidden;
+      border-radius: 20px;
+      border: 1px solid rgba(191, 219, 254, 0.22);
+      background: linear-gradient(175deg, rgba(25, 67, 166, 0.68), rgba(9, 25, 69, 0.92));
+      box-shadow:
+        0 10px 24px rgba(2, 10, 34, 0.52),
+        inset 0 1px 0 rgba(255, 255, 255, 0.22);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 10px 8px;
+      cursor: pointer;
+      transition:
+        transform 0.22s cubic-bezier(0.34, 1.56, 0.64, 1),
+        border-color 0.18s ease,
+        box-shadow 0.2s ease;
+    }
+
+    .mac-dock-on .app-tile:hover {
+      transform: translateY(calc(-4px * var(--dock-scale))) scale(calc(1 + 0.035 * var(--dock-scale)));
+      border-color: rgba(125, 211, 252, 0.65);
+      box-shadow: 0 16px 30px rgba(2, 10, 34, 0.68);
+    }
+
+    .mac-dock-on .app-tile:active {
+      transform: scale(0.92);
+    }
+
+    .app-tile.bouncing .tile-icon {
+      animation: dockBounce 0.5s cubic-bezier(0.28, 0.84, 0.42, 1);
+    }
+
+    @keyframes dockBounce {
+      0% { transform: translateY(0) scale(1); }
+      30% { transform: translateY(-12px) scale(1.13); }
+      58% { transform: translateY(2px) scale(0.96); }
+      100% { transform: translateY(0) scale(1); }
+    }
+
+    .tile-ripple {
+      position: absolute;
+      border-radius: 999px;
+      transform: translate(-50%, -50%) scale(0);
+      background: radial-gradient(circle, rgba(255, 255, 255, 0.6), rgba(56, 189, 248, 0.22) 60%, transparent 100%);
+      pointer-events: none;
+      animation: rippleAnim 0.56s ease-out forwards;
+    }
+
+    @keyframes rippleAnim {
+      to {
+        transform: translate(-50%, -50%) scale(3);
+        opacity: 0;
+      }
+    }
+
+    .app-tile.running::after {
+      content: '';
+      position: absolute;
+      bottom: 6px;
+      width: 6px;
+      height: 6px;
+      border-radius: 999px;
+      background: #34d399;
+      box-shadow: 0 0 8px #34d399;
+    }
+
+    .tile-slot {
+      position: absolute;
+      top: 7px;
+      left: 9px;
+      font-size: 9px;
+      color: rgba(191, 219, 254, 0.65);
+    }
+
+    .tile-icon {
+      width: 54px;
+      height: 54px;
+      border-radius: 16px;
+      display: grid;
+      place-items: center;
+      font-size: 26px;
+      background: rgba(5, 16, 45, 0.55);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      overflow: hidden;
+    }
+
+    .tile-icon svg {
+      width: 36px;
+      height: 36px;
+      display: block;
+    }
+
+    .tile-icon img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .tile-label {
+      font-size: 12px;
+      font-weight: 600;
+      color: #f8fafc;
+      max-width: 100%;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .edit-mode .app-tile {
+      border-style: dashed;
+      border-color: rgba(251, 191, 36, 0.7);
+    }
+
+    .pager-dots {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      min-height: 10px;
+    }
+
+    .pager-dot {
+      width: 6px;
+      height: 6px;
+      border: none;
+      padding: 0;
+      border-radius: 999px;
+      background: rgba(147, 197, 253, 0.3);
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .pager-dot.active {
+      width: 18px;
+      background: #38bdf8;
+    }
+
+    .modal-bg {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+      background: rgba(2, 8, 28, 0.78);
+      backdrop-filter: blur(6px);
+    }
+
+    .modal-bg.open {
+      display: flex;
+    }
+
+    .modal-box {
+      width: min(580px, 100%);
+      max-height: 90dvh;
+      overflow-y: auto;
+      border-radius: 22px;
+      background: #0a1b42;
+      border: 1px solid rgba(147, 197, 253, 0.26);
+      box-shadow: 0 24px 64px rgba(0, 0, 0, 0.75);
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      font-size: 12px;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .field label {
+      font-size: 11px;
+      color: #93c5fd;
+    }
+
+    .field input,
+    .field select,
+    .field textarea {
+      width: 100%;
+      border-radius: 10px;
+      border: 1px solid rgba(147, 197, 253, 0.22);
+      background: #05102b;
+      color: #f8fafc;
+      padding: 8px 10px;
+      font-size: 12px;
+    }
+
+    .field textarea {
+      min-height: 155px;
+      resize: vertical;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 16px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 70;
+      padding: 8px 16px;
+      border-radius: 999px;
+      background: #061436;
+      border: 1px solid rgba(125, 211, 252, 0.45);
+      color: #e0f2fe;
+      font-size: 12px;
+      font-weight: 500;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease;
+    }
+
+    .toast.show {
+      opacity: 1;
+    }
+  </style>
+</head>
+<body>
+  <div class="deck-viewport">
+    <section id="phoneDeck" class="phone-deck mac-dock-on">
+      <!-- LEFT COLUMN: Status, Clock, Weather, Per-PC Hardware & Gauges -->
+      <aside class="left-col">
+        <div>
+          <div class="status-line">
+            <span style="display:flex;align-items:center;gap:6px;min-width:0;">
+              <span id="pcDot" class="status-dot"></span>
+              <strong id="pcLabel" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">Chưa kết nối PC</strong>
+            </span>
+            <span id="metaStrip" class="font-mono-code" style="font-size:10px;color:#93c5fd;flex-shrink:0;">
+              WI-FI · --%
+            </span>
+          </div>
+
+          <div class="clock-wrap">
+            <div id="clockHM" class="clock-hm">--:--</div>
+            <div id="clockSec" class="clock-sec font-mono-code">00</div>
+          </div>
+
+          <div id="clockDate" style="font-size:12px;color:#dbeafe;font-weight:500;margin-top:4px;">
+            Đang tải ngày...
+          </div>
+          <div id="weatherLine" style="font-size:12px;color:#93c5fd;margin-top:2px;">
+            13° Thời quang · TP. Hồ Chí Minh
+          </div>
+
+          <div id="hwLine" class="hw-chip font-mono-code">
+            Đang chờ kết nối PC để tự nhận cấu hình...
+          </div>
+        </div>
+
+        <div class="gauges-row">
+          <div class="gauge-pill">
+            <svg viewBox="0 0 48 48">
+              <circle cx="24" cy="24" r="19" fill="none" stroke="rgba(147,197,253,0.18)" stroke-width="4" />
+              <circle id="gCpu" class="gauge-ring" cx="24" cy="24" r="19" fill="none" stroke="#38bdf8" stroke-width="4" stroke-linecap="round" stroke-dasharray="119.38" stroke-dashoffset="119.38" />
+            </svg>
+            <div style="min-width:0;">
+              <div id="vCpu" class="font-mono-code" style="font-size:13px;font-weight:700;">--%</div>
+              <div style="font-size:10px;color:#93c5fd;">CPU</div>
+            </div>
+          </div>
+
+          <div class="gauge-pill">
+            <svg viewBox="0 0 48 48">
+              <circle cx="24" cy="24" r="19" fill="none" stroke="rgba(147,197,253,0.18)" stroke-width="4" />
+              <circle id="gGpu" class="gauge-ring" cx="24" cy="24" r="19" fill="none" stroke="#60a5fa" stroke-width="4" stroke-linecap="round" stroke-dasharray="119.38" stroke-dashoffset="119.38" />
+            </svg>
+            <div style="min-width:0;">
+              <div id="vGpu" class="font-mono-code" style="font-size:13px;font-weight:700;">--%</div>
+              <div style="font-size:10px;color:#93c5fd;">GPU</div>
+            </div>
+          </div>
+
+          <div class="gauge-pill">
+            <svg viewBox="0 0 48 48">
+              <circle cx="24" cy="24" r="19" fill="none" stroke="rgba(147,197,253,0.18)" stroke-width="4" />
+              <circle id="gRam" class="gauge-ring" cx="24" cy="24" r="19" fill="none" stroke="#34d399" stroke-width="4" stroke-linecap="round" stroke-dasharray="119.38" stroke-dashoffset="119.38" />
+            </svg>
+            <div style="min-width:0;">
+              <div id="vRam" class="font-mono-code" style="font-size:13px;font-weight:700;">--%</div>
+              <div style="font-size:10px;color:#93c5fd;">RAM</div>
+            </div>
+          </div>
+
+          <div class="gauge-pill">
+            <svg viewBox="0 0 48 48">
+              <circle cx="24" cy="24" r="19" fill="none" stroke="rgba(147,197,253,0.18)" stroke-width="4" />
+              <circle id="gNet" class="gauge-ring" cx="24" cy="24" r="19" fill="none" stroke="#a5f3fc" stroke-width="4" stroke-linecap="round" stroke-dasharray="119.38" stroke-dashoffset="119.38" />
+            </svg>
+            <div style="min-width:0;">
+              <div id="vNet" class="font-mono-code" style="font-size:13px;font-weight:700;">--</div>
+              <div style="font-size:10px;color:#93c5fd;">NET</div>
+            </div>
+          </div>
+        </div>
+      </aside>
+
+      <!-- RIGHT COLUMN: 107 Keys (4x2 per page + All 107 toggle) -->
+      <main class="right-col">
+        <div class="deck-toolbar">
+          <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+            <button id="prevBtn" type="button" class="btn">◀</button>
+            <span id="pageLabel" class="font-mono-code" style="font-size:11px;color:#dbeafe;min-width:88px;text-align:center;">Trang 1/14</span>
+            <button id="nextBtn" type="button" class="btn">▶</button>
+            <button id="all107Btn" type="button" class="btn">Tất cả 107</button>
+          </div>
+
+          <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+            <button id="editBtn" type="button" class="btn">Sửa (E)</button>
+            <button id="fsBtn" type="button" class="btn">Full (F)</button>
+            <button id="gearBtn" type="button" class="btn" title="Cài đặt">⚙️</button>
+          </div>
+        </div>
+
+        <div class="tiles-scroll">
+          <div id="tilesGrid" class="grid-4x2"></div>
+        </div>
+
+        <div id="pagerDots" class="pager-dots"></div>
+      </main>
+    </section>
+  </div>
+
+  <!-- Edit Slot Modal -->
+  <div id="editModal" class="modal-bg" role="dialog" aria-modal="true">
+    <div class="modal-box">
+      <div style="display:flex;align-items:center;justify-content:space-between;">
+        <strong id="editTitle" style="font-size:14px;">Chỉnh sửa ô</strong>
+        <button id="closeEditBtn" type="button" class="btn">×</button>
+      </div>
+
+      <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;">
+        <div class="field">
+          <label>Icon SVG / Emoji</label>
+          <input id="eIcon" type="text" />
+        </div>
+        <div class="field">
+          <label>Tên hiển thị</label>
+          <input id="eLabel" type="text" />
+        </div>
+        <div class="field">
+          <label>Ảnh / URL tùy chỉnh</label>
+          <input id="eAvatar" type="text" placeholder="https://... hoặc data:image/..." />
+        </div>
+        <div class="field">
+          <label>Loại hành động</label>
+          <select id="eType">
+            <option value="url">Mở URL / Deep-link</option>
+            <option value="bridge">Lệnh PC Bridge</option>
+            <option value="copy">Copy Clipboard</option>
+            <option value="standby">Tắt deck (standby)</option>
+          </select>
+        </div>
+        <div class="field" style="grid-column:1 / -1;">
+          <label>Giá trị (URL / lệnh / text)</label>
+          <input id="eVal" type="text" />
+        </div>
+      </div>
+
+      <div style="display:flex;gap:6px;flex-wrap:wrap;">
+        <button type="button" class="btn icon-pick" data-icon="chrome">Chrome</button>
+        <button type="button" class="btn icon-pick" data-icon="zalo">Zalo</button>
+        <button type="button" class="btn icon-pick" data-icon="capcut">CapCut</button>
+        <button type="button" class="btn icon-pick" data-icon="localsend">LocalSend</button>
+        <button type="button" class="btn icon-pick" data-icon="claude">Claude</button>
+        <button type="button" class="btn icon-pick" data-icon="computer">My Computer</button>
+        <button type="button" class="btn icon-pick" data-icon="mic">Mic</button>
+        <button type="button" class="btn icon-pick" data-icon="power">Tắt deck</button>
+        <label class="btn" style="margin:0;">
+          Tải ảnh
+          <input id="eAvatarFile" type="file" accept="image/*" hidden />
+        </label>
+      </div>
+
+      <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:4px;">
+        <button id="cancelEditBtn" type="button" class="btn">Hủy</button>
+        <button id="saveEditBtn" type="button" class="btn active">Lưu ô</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Settings Modal (Gear Icon) -->
+  <div id="cfgModal" class="modal-bg" role="dialog" aria-modal="true">
+    <div class="modal-box">
+      <div style="display:flex;align-items:center;justify-content:space-between;">
+        <strong style="font-size:14px;">⚙️ Cài đặt StreamDeck Open</strong>
+        <button id="closeCfgBtn" type="button" class="btn">×</button>
+      </div>
+
+      <div style="display:flex;gap:6px;flex-wrap:wrap;border-bottom:1px solid rgba(147,197,253,0.16);padding-bottom:8px;">
+        <button type="button" class="btn active cfg-tab" data-tab="pc">Kết nối PC</button>
+        <button type="button" class="btn cfg-tab" data-tab="bridge">Python Bridge</button>
+        <button type="button" class="btn cfg-tab" data-tab="ui">Hiệu ứng &amp; Màn hình</button>
+        <button type="button" class="btn cfg-tab" data-tab="data">Dữ liệu &amp; MIT</button>
+      </div>
+
+      <!-- Tab 1: PC Bridge & Profiles -->
+      <div id="pane-pc" class="cfg-pane" style="display:flex;flex-direction:column;gap:10px;">
+        <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;">
+          <div class="field">
+            <label>Bridge URL (LAN / Wi-Fi)</label>
+            <input id="cfgBridgeUrl" type="text" placeholder="http://127.0.0.1:8765" />
+          </div>
+          <div class="field">
+            <label>Hồ sơ PC đã nhận (tách theo pcId)</label>
+            <select id="cfgProfileSel"></select>
+          </div>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button id="pingBridgeBtn" type="button" class="btn active">Kiểm tra Bridge</button>
+          <button id="usbBtn" type="button" class="btn">Kết nối USB Serial</button>
+          <button id="disconnectBtn" type="button" class="btn">Ngắt kết nối</button>
+          <button id="deleteProfileBtn" type="button" class="btn">Xóa hồ sơ</button>
+        </div>
+        <pre id="cfgProfileJson" class="font-mono-code" style="margin:0;padding:10px;border-radius:12px;background:#05102b;border:1px solid rgba(147,197,253,0.16);color:#93c5fd;font-size:10px;max-height:140px;overflow:auto;">Chưa có hồ sơ PC nào.</pre>
+      </div>
+
+      <!-- Tab 2: Python Bridge Script -->
+      <div id="pane-bridge" class="cfg-pane" style="display:none;flex-direction:column;gap:8px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <span style="color:#bfdbfe;">Chạy <code class="font-mono-code">smartbox_bridge.py</code> trên từng PC:</span>
+          <button id="copyPyBtn" type="button" class="btn active">Copy Python</button>
+        </div>
+        <div class="field">
+          <textarea id="pyArea" class="font-mono-code" readonly></textarea>
+        </div>
+      </div>
+
+      <!-- Tab 3: Effects & Wake Lock -->
+      <div id="pane-ui" class="cfg-pane" style="display:none;flex-direction:column;gap:8px;">
+        <label class="btn" style="display:flex;justify-content:space-between;align-items:center;">
+          <span>Hiệu ứng macOS Dock (bounce, press, ripple)</span>
+          <input id="optDock" type="checkbox" checked />
+        </label>
+        <label class="btn" style="display:flex;justify-content:space-between;align-items:center;">
+          <span>Âm thanh phản hồi Web Audio</span>
+          <input id="optAudio" type="checkbox" checked />
+        </label>
+        <label class="btn" style="display:flex;justify-content:space-between;align-items:center;">
+          <span>Giữ màn hình luôn sáng (Wake Lock)</span>
+          <input id="optWake" type="checkbox" checked />
+        </label>
+      </div>
+
+      <!-- Tab 4: JSON & MIT License -->
+      <div id="pane-data" class="cfg-pane" style="display:none;flex-direction:column;gap:10px;">
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button id="exportBtn" type="button" class="btn active">Xuất JSON</button>
+          <label class="btn" style="margin:0;">
+            Nhập JSON
+            <input id="importFile" type="file" accept="application/json" hidden />
+          </label>
+          <button id="resetBtn" type="button" class="btn">Đặt lại 107 ô</button>
+        </div>
+        <div class="font-mono-code" style="padding:10px;border-radius:12px;background:#05102b;border:1px solid rgba(147,197,253,0.16);color:#93c5fd;font-size:10px;line-height:1.5;">
+          MIT License — StreamDeck Open (107 Keys). Free to use, modify, and share.
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast"></div>
+
+  <script>
+    (function () {
+      const STORAGE_KEY = 'streamdeck_open_v1';
+      const TOTAL_SLOTS = 107;
+      const PER_PAGE = 8;
+
+      const SVG_AVATARS = {
+        chrome: '<svg viewBox="0 0 36 36"><circle cx="18" cy="18" r="15" fill="#0f172a"/><path d="M18 3A15 15 0 0 1 31 10.5H18a7.5 7.5 0 0 0-6.5 3.8L5 10.5A15 15 0 0 1 18 3Z" fill="#ef4444"/><path d="M31 10.5A15 15 0 0 1 18 33l6.5-11.2a7.5 7.5 0 0 0 0-7.5H31Z" fill="#facc15"/><path d="M18 33A15 15 0 0 1 5 10.5l6.5 3.8a7.5 7.5 0 0 0 13 7.5L18 33Z" fill="#22c55e"/><circle cx="18" cy="18" r="6.8" fill="#f8fafc"/><circle cx="18" cy="18" r="5" fill="#2563eb"/></svg>',
+        zalo: '<svg viewBox="0 0 36 36"><rect width="36" height="36" rx="10" fill="#0068ff"/><text x="18" y="22.5" text-anchor="middle" fill="#ffffff" font-size="11" font-weight="800" font-family="Inter,system-ui,sans-serif">Zalo</text></svg>',
+        capcut: '<svg viewBox="0 0 36 36"><rect width="36" height="36" rx="10" fill="#090d16"/><path d="M8.5 9.5 26.5 18l-18 8.5" stroke="#ffffff" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" fill="none"/><path d="M8.5 9.5 19.5 14.8" stroke="#38bdf8" stroke-width="3.2" stroke-linecap="round"/><path d="M8.5 26.5 19.5 21.2" stroke="#22d3ee" stroke-width="3.2" stroke-linecap="round"/></svg>',
+        localsend: '<svg viewBox="0 0 36 36"><rect width="36" height="36" rx="10" fill="#0e7490"/><circle cx="18" cy="18" r="9.5" stroke="#ecfeff" stroke-width="2.4" stroke-dasharray="4.5 2.5" fill="none"/><path d="M18 11v7l5.2 3" stroke="#a5f3fc" stroke-width="2.4" stroke-linecap="round" fill="none"/><circle cx="18" cy="18" r="2.4" fill="#ffffff"/></svg>',
+        claude: '<svg viewBox="0 0 36 36"><rect width="36" height="36" rx="10" fill="#1c1917"/><g stroke="#f97316" stroke-width="2.5" stroke-linecap="round"><line x1="18" y1="7.5" x2="18" y2="28.5"/><line x1="7.5" y1="18" x2="28.5" y2="18"/><line x1="10.6" y1="10.6" x2="25.4" y2="25.4"/><line x1="25.4" y1="10.6" x2="10.6" y2="25.4"/></g><circle cx="18" cy="18" r="4.5" fill="#fb923c"/></svg>',
+        computer: '<svg viewBox="0 0 36 36"><rect width="36" height="36" rx="10" fill="#1d4ed8"/><rect x="7.5" y="9" width="21" height="14" rx="2.5" fill="#eff6ff"/><rect x="10" y="11.5" width="16" height="8.5" rx="1.2" fill="#0f172a"/><path d="M13.5 26.5h9M18 23v3.5" stroke="#eff6ff" stroke-width="2.4" stroke-linecap="round"/></svg>',
+        mic: '<svg viewBox="0 0 36 36"><rect width="36" height="36" rx="10" fill="#1e3a8a"/><rect x="13.8" y="7.5" width="8.4" height="13.8" rx="4.2" fill="#38bdf8"/><path d="M10 17.5a8 8 0 0 0 16 0M18 25.5v3.5M14 29h8" stroke="#ffffff" stroke-width="2.4" stroke-linecap="round" fill="none"/></svg>',
+        power: '<svg viewBox="0 0 36 36"><rect width="36" height="36" rx="10" fill="#9f1239"/><path d="M18 8.5v9M12.6 11.7a8.2 8.2 0 1 0 10.8 0" stroke="#ffe4e6" stroke-width="2.8" stroke-linecap="round" fill="none"/></svg>'
+      };
+
+      // Page 1 matches the reference image (no Spotify, no Discord)
+      const PAGE_1_SEEDS = [
+        { icon: 'chrome', label: 'Chrome', type: 'url', val: 'https://www.google.com', avatar: '' },
+        { icon: 'zalo', label: 'Zalo', type: 'url', val: 'https://chat.zalo.me', avatar: '' },
+        { icon: 'capcut', label: 'CapCut', type: 'bridge', val: 'open_capcut', avatar: '' },
+        { icon: 'localsend', label: 'LocalSend', type: 'url', val: 'localsend://', avatar: '' },
+        { icon: 'claude', label: 'Claude', type: 'url', val: 'https://claude.ai', avatar: '' },
+        { icon: 'computer', label: 'My Computer', type: 'bridge', val: 'open_explorer', avatar: '' },
+        { icon: 'mic', label: 'Mic', type: 'bridge', val: 'toggle_mic', avatar: '' },
+        { icon: 'power', label: 'Tắt deck', type: 'standby', val: '', avatar: '' }
+      ];
+
+      function makeDefaultSlots() {
+        return Array.from({ length: TOTAL_SLOTS }, (_, i) => {
+          const seed = PAGE_1_SEEDS[i];
+          return seed
+            ? { id: i + 1, ...seed }
+            : { id: i + 1, icon: '＋', label: `Ô ${i + 1}`, type: 'url', val: '', avatar: '' };
+        });
+      }
+
+      const defaultState = {
+        bridgeUrl: 'http://127.0.0.1:8765',
+        activePcId: null,
+        profiles: {},
+        effects: { dock: true, audio: true, wakeLock: true },
+        slots: makeDefaultSlots()
+      };
+
+      let state = loadState();
+      let page = 0;
+      let showAll = false;
+      let editMode = false;
+      let editingIdx = 0;
+      let online = false;
+      let standby = false;
+      let wakeSentinel = null;
+      let audioCtx = null;
+      let serialPort = null;
+
+      function loadState() {
+        try {
+          const raw = JSON.parse(localStorage.getItem(STORAGE_KEY));
+          if (!raw || !Array.isArray(raw.slots) || raw.slots.length !== TOTAL_SLOTS) {
+            return structuredClone(defaultState);
+          }
+          return {
+            bridgeUrl: raw.bridgeUrl || 'http://127.0.0.1:8765',
+            activePcId: raw.activePcId || null,
+            profiles: typeof raw.profiles === 'object' && raw.profiles ? raw.profiles : {},
+            effects: {
+              dock: raw.effects?.dock !== false,
+              audio: raw.effects?.audio !== false,
+              wakeLock: raw.effects?.wakeLock !== false
+            },
+            slots: raw.slots
+          };
+        } catch (_) {
+          return structuredClone(defaultState);
+        }
+      }
+
+      function saveState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch (_) {}
+      }
+
+      function toast(msg) {
+        const el = document.getElementById('toast');
+        el.textContent = msg;
+        el.classList.add('show');
+        clearTimeout(toast._t);
+        toast._t = setTimeout(() => el.classList.remove('show'), 1800);
+      }
+
+      function playTone() {
+        if (!state.effects.audio) return;
+        try {
+          audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(600, audioCtx.currentTime);
+          osc.frequency.exponentialRampToValueAtTime(920, audioCtx.currentTime + 0.05);
+          gain.gain.setValueAtTime(0.04, audioCtx.currentTime);
+          gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.08);
+          osc.connect(gain).connect(audioCtx.destination);
+          osc.start();
+          osc.stop(audioCtx.currentTime + 0.08);
+        } catch (_) {}
+      }
+
+      async function syncWakeLock() {
+        if (!('wakeLock' in navigator)) return;
+        try {
+          if (state.effects.wakeLock && document.fullscreenElement && !wakeSentinel) {
+            wakeSentinel = await navigator.wakeLock.request('screen');
+          } else if ((!state.effects.wakeLock || !document.fullscreenElement) && wakeSentinel) {
+            await wakeSentinel.release();
+            wakeSentinel = null;
+          }
+        } catch (_) {}
+      }
+
+      function setGauge(ringId, valId, pct, text) {
+        const circ = 119.38;
+        const clamped = Math.max(0, Math.min(100, Number(pct) || 0));
+        document.getElementById(ringId).style.strokeDashoffset = String(circ - (circ * clamped) / 100);
+        document.getElementById(valId).textContent = text ?? `${Math.round(clamped)}%`;
+      }
+
+      function renderPcInfo() {
+        const dot = document.getElementById('pcDot');
+        const profile = state.activePcId ? state.profiles[state.activePcId] : null;
+        dot.classList.toggle('online', online);
+
+        if (!profile) {
+          document.getElementById('pcLabel').textContent = 'Chưa kết nối PC';
+          document.getElementById('metaStrip').textContent = 'WI-FI · --%';
+          document.getElementById('hwLine').textContent = 'Đang chờ kết nối PC để tự nhận cấu hình...';
+          setGauge('gCpu', 'vCpu', 0, '--%');
+          setGauge('gGpu', 'vGpu', 0, '--%');
+          setGauge('gRam', 'vRam', 0, '--%');
+          setGauge('gNet', 'vNet', 0, '--');
+          document.getElementById('cfgProfileJson').textContent = 'Chưa có hồ sơ PC nào.';
+          return;
+        }
+
+        const netTag = profile.transport || 'WI-FI';
+        const batTag = profile.battery != null ? `${Math.round(profile.battery)}%` : '--%';
+        document.getElementById('pcLabel').textContent = `${profile.hostname || profile.pcId}${online ? '' : ' · offline'}`;
+        document.getElementById('metaStrip').textContent = `${netTag} · ${batTag}`;
+        document.getElementById('hwLine').textContent =
+          `${profile.cpu || 'CPU ?'} · ${profile.gpu || 'GPU ?'} · ${profile.ram || 'RAM ?'}`;
+
+        setGauge('gCpu', 'vCpu', profile.cpuPct, profile.cpuPct != null ? `${Math.round(profile.cpuPct)}%` : '--%');
+        setGauge('gGpu', 'vGpu', profile.gpuPct, profile.gpuPct != null ? `${Math.round(profile.gpuPct)}%` : '--%');
+        setGauge('gRam', 'vRam', profile.ramPct, profile.ramPct != null ? `${Math.round(profile.ramPct)}%` : '--%');
+        setGauge('gNet', 'vNet', profile.netPct, profile.netLabel || '--');
+        document.getElementById('cfgProfileJson').textContent = JSON.stringify(profile, null, 2);
+      }
+
+      function renderProfileSelect() {
+        const sel = document.getElementById('cfgProfileSel');
+        const ids = Object.keys(state.profiles);
+        if (!ids.length) {
+          sel.innerHTML = '<option value="">Chưa có hồ sơ PC</option>';
+          return;
+        }
+        sel.innerHTML = ids.map(id => {
+          const p = state.profiles[id];
+          return `<option value="${id}" ${id === state.activePcId ? 'selected' : ''}>${p.hostname || id} (${p.cpu || 'CPU?'})</option>`;
+        }).join('');
+      }
+
+      function renderIcon(slot) {
+        if (slot.avatar) {
+          const safe = String(slot.avatar).replace(/"/g, '&quot;');
+          return `<img src="${safe}" alt="${slot.label}" onerror="this.style.display='none'" />`;
+        }
+        return SVG_AVATARS[slot.icon] || `<span>${slot.icon || '＋'}</span>`;
+      }
+
+      function renderGrid() {
+        const deck = document.getElementById('phoneDeck');
+        deck.classList.toggle('mac-dock-on', Boolean(state.effects.dock));
+        deck.classList.toggle('edit-mode', Boolean(editMode));
+        document.documentElement.style.setProperty('--dock-scale', state.effects.dock ? '1' : '0');
+
+        const grid = document.getElementById('tilesGrid');
+        const dots = document.getElementById('pagerDots');
+        const totalPages = Math.ceil(TOTAL_SLOTS / PER_PAGE);
+        page = Math.max(0, Math.min(totalPages - 1, page));
+
+        let items;
+        if (showAll) {
+          grid.className = 'grid-all-107';
+          items = state.slots.map((slot, idx) => ({ slot, idx }));
+          document.getElementById('pageLabel').textContent = `Tất cả ${TOTAL_SLOTS}`;
+          dots.innerHTML = '';
+        } else {
+          grid.className = 'grid-4x2';
+          const start = page * PER_PAGE;
+          items = state.slots.slice(start, start + PER_PAGE).map((slot, i) => ({ slot, idx: start + i }));
+          document.getElementById('pageLabel').textContent = `Trang ${page + 1}/${totalPages}`;
+          dots.innerHTML = Array.from({ length: totalPages }, (_, i) =>
+            `<button type="button" class="pager-dot ${i === page ? 'active' : ''}" data-p="${i}" aria-label="Trang ${i + 1}"></button>`
+          ).join('');
+          dots.querySelectorAll('.pager-dot').forEach(btn => {
+            btn.addEventListener('click', () => {
+              page = Number(btn.dataset.p);
+              renderGrid();
+            });
+          });
+        }
+
+        grid.innerHTML = '';
+        items.forEach(({ slot, idx }) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'app-tile';
+          btn.innerHTML = `
+            <span class="tile-slot font-mono-code">#${String(idx + 1).padStart(3, '0')}</span>
+            <div class="tile-icon">${renderIcon(slot)}</div>
+            <div class="tile-label">${slot.label}</div>
+          `;
+          btn.addEventListener('click', e => handleTile(idx, btn, e));
+          grid.appendChild(btn);
+        });
+
+        document.getElementById('editBtn').classList.toggle('active', editMode);
+        document.getElementById('all107Btn').classList.toggle('active', showAll);
+      }
+
+      async function handleTile(idx, btn, event) {
+        playTone();
+        if (editMode) return openEdit(idx);
+
+        const slot = state.slots[idx];
+        if (state.effects.dock && btn) {
+          const rect = btn.getBoundingClientRect();
+          const ripple = document.createElement('span');
+          ripple.className = 'tile-ripple';
+          ripple.style.left = `${(event?.clientX ?? rect.left + rect.width / 2) - rect.left}px`;
+          ripple.style.top = `${(event?.clientY ?? rect.top + rect.height / 2) - rect.top}px`;
+          ripple.style.width = `${Math.max(rect.width, rect.height) * 0.6}px`;
+          ripple.style.height = `${Math.max(rect.width, rect.height) * 0.6}px`;
+          btn.appendChild(ripple);
+          setTimeout(() => ripple.remove(), 580);
+
+          btn.classList.remove('bouncing');
+          void btn.offsetWidth;
+          btn.classList.add('bouncing');
+          btn.classList.add('running');
+        }
+
+        if (slot.type === 'standby') {
+          standby = !standby;
+          document.getElementById('phoneDeck').style.opacity = standby ? '0.28' : '1';
+          toast(standby ? 'Deck đang tắt (standby)' : 'Deck đã bật lại');
+          return;
+        }
+        if (slot.type === 'url') {
+          if (!slot.val) return openEdit(idx);
+          window.open(slot.val, '_blank', 'noopener,noreferrer');
+          toast(`Mở ${slot.label}`);
+          return;
+        }
+        if (slot.type === 'copy') {
+          try { await navigator.clipboard?.writeText(slot.val || ''); toast('Đã copy'); }
+          catch (_) { toast('Không thể copy'); }
+          return;
+        }
+        if (slot.type === 'bridge') {
+          try {
+            const res = await fetch(`${state.bridgeUrl.replace(/\/+$/, '')}/cmd`, {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ cmd: slot.val })
+            });
+            online = res.ok;
+            renderPcInfo();
+            toast(res.ok ? `PC: ${slot.val}` : 'Bridge lỗi');
+          } catch (_) {
+            online = false;
+            renderPcInfo();
+            toast('Không kết nối được PC Bridge');
+          }
+        }
+      }
+
+      function openEdit(idx) {
+        editingIdx = idx;
+        const slot = state.slots[idx];
+        document.getElementById('editTitle').textContent = `Chỉnh sửa ô #${String(idx + 1).padStart(3, '0')}`;
+        document.getElementById('eIcon').value = slot.icon || '';
+        document.getElementById('eLabel').value = slot.label || '';
+        document.getElementById('eAvatar').value = slot.avatar || '';
+        document.getElementById('eType').value = slot.type || 'url';
+        document.getElementById('eVal').value = slot.val || '';
+        document.getElementById('editModal').classList.add('open');
+      }
+
+      function ingestTelemetry(d) {
+        const pcId = String(d?.pcId || d?.hostname || '').trim();
+        if (!pcId) return;
+        const prev = state.profiles[pcId] || {};
+        state.profiles[pcId] = {
+          ...prev,
+          pcId,
+          hostname: d.hostname || prev.hostname || pcId,
+          transport: d.transport || prev.transport || 'LAN',
+          battery: d.battery ?? prev.battery ?? null,
+          cpu: d.cpu ?? prev.cpu ?? '--',
+          gpu: d.gpu ?? prev.gpu ?? '--',
+          ram: d.ram ?? prev.ram ?? '--',
+          cpuPct: d.cpuPct ?? prev.cpuPct ?? null,
+          gpuPct: d.gpuPct ?? prev.gpuPct ?? null,
+          ramPct: d.ramPct ?? prev.ramPct ?? null,
+          netPct: d.netPct ?? prev.netPct ?? null,
+          netLabel: d.netLabel ?? prev.netLabel ?? '--',
+          updatedAt: new Date().toISOString()
+        };
+        state.activePcId = pcId;
+        online = true;
+        saveState();
+        renderProfileSelect();
+        renderPcInfo();
+      }
+
+      async function pollBridge() {
+        const base = (state.bridgeUrl || '').replace(/\/+$/, '');
+        if (!base) { online = false; renderPcInfo(); return; }
+        try {
+          const res = await fetch(`${base}/telemetry`, { cache: 'no-store' });
+          if (!res.ok) throw new Error('HTTP');
+          ingestTelemetry(await res.json());
+        } catch (_) {
+          online = false;
+          renderPcInfo();
+        }
+      }
+
+      async function connectUsbSerial() {
+        if (!('serial' in navigator)) return toast('Trình duyệt không hỗ trợ Web Serial');
+        try {
+          serialPort = await navigator.serial.requestPort();
+          await serialPort.open({ baudRate: 115200 });
+          online = true;
+          toast('Đã kết nối USB Serial');
+          const reader = serialPort.readable.getReader();
+          const decoder = new TextDecoder();
+          let buf = '';
+          while (true) {
+            const { value, done } = await reader.read();
+            if (done) break;
+            buf += decoder.decode(value, { stream: true });
+            const lines = buf.split(/\r?\n/);
+            buf = lines.pop() || '';
+            for (const line of lines) {
+              if (!line.trim()) continue;
+              try { ingestTelemetry({ transport: 'USB', ...JSON.parse(line) }); } catch (_) {}
+            }
+          }
+        } catch (_) {
+          toast('Đã hủy kết nối USB Serial');
+        }
+      }
+
+      // Edit Modal events
+      document.getElementById('closeEditBtn').addEventListener('click', () => document.getElementById('editModal').classList.remove('open'));
+      document.getElementById('cancelEditBtn').addEventListener('click', () => document.getElementById('editModal').classList.remove('open'));
+      document.querySelectorAll('.icon-pick').forEach(b => {
+        b.addEventListener('click', () => {
+          document.getElementById('eIcon').value = b.dataset.icon;
+          document.getElementById('eAvatar').value = '';
+        });
+      });
+      document.getElementById('eAvatarFile').addEventListener('change', e => {
+        const f = e.target.files?.[0];
+        if (!f) return;
+        const r = new FileReader();
+        r.onload = () => { document.getElementById('eAvatar').value = String(r.result || ''); };
+        r.readAsDataURL(f);
+      });
+      document.getElementById('saveEditBtn').addEventListener('click', () => {
+        state.slots[editingIdx] = {
+          ...state.slots[editingIdx],
+          icon: document.getElementById('eIcon').value.trim() || '＋',
+          label: document.getElementById('eLabel').value.trim() || `Ô ${editingIdx + 1}`,
+          avatar: document.getElementById('eAvatar').value.trim(),
+          type: document.getElementById('eType').value,
+          val: document.getElementById('eVal').value.trim()
+        };
+        saveState();
+        renderGrid();
+        document.getElementById('editModal').classList.remove('open');
+      });
+
+      // Settings Modal events
+      document.getElementById('gearBtn').addEventListener('click', () => {
+        document.getElementById('cfgBridgeUrl').value = state.bridgeUrl;
+        document.getElementById('optDock').checked = Boolean(state.effects.dock);
+        document.getElementById('optAudio').checked = Boolean(state.effects.audio);
+        document.getElementById('optWake').checked = Boolean(state.effects.wakeLock);
+        renderProfileSelect();
+        renderPcInfo();
+        document.getElementById('cfgModal').classList.add('open');
+      });
+      document.getElementById('closeCfgBtn').addEventListener('click', () => document.getElementById('cfgModal').classList.remove('open'));
+      document.querySelectorAll('.cfg-tab').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const tab = btn.dataset.tab;
+          document.querySelectorAll('.cfg-tab').forEach(b => b.classList.toggle('active', b === btn));
+          document.querySelectorAll('.cfg-pane').forEach(p => {
+            p.style.display = p.id === `pane-${tab}` ? 'flex' : 'none';
+          });
+        });
+      });
+
+      document.getElementById('pingBridgeBtn').addEventListener('click', () => {
+        state.bridgeUrl = document.getElementById('cfgBridgeUrl').value.trim() || 'http://127.0.0.1:8765';
+        saveState();
+        pollBridge();
+      });
+      document.getElementById('usbBtn').addEventListener('click', connectUsbSerial);
+      document.getElementById('disconnectBtn').addEventListener('click', async () => {
+        online = false;
+        try { await serialPort?.close(); } catch (_) {}
+        serialPort = null;
+        renderPcInfo();
+        toast('Đã ngắt kết nối');
+      });
+      document.getElementById('cfgProfileSel').addEventListener('change', e => {
+        state.activePcId = e.target.value || null;
+        online = false;
+        saveState();
+        renderPcInfo();
+      });
+      document.getElementById('deleteProfileBtn').addEventListener('click', () => {
+        if (!state.activePcId) return;
+        delete state.profiles[state.activePcId];
+        state.activePcId = Object.keys(state.profiles)[0] || null;
+        online = false;
+        saveState();
+        renderProfileSelect();
+        renderPcInfo();
+        toast('Đã xóa hồ sơ PC');
+      });
+
+      document.getElementById('optDock').addEventListener('change', e => { state.effects.dock = e.target.checked; saveState(); renderGrid(); });
+      document.getElementById('optAudio').addEventListener('change', e => { state.effects.audio = e.target.checked; saveState(); });
+      document.getElementById('optWake').addEventListener('change', e => { state.effects.wakeLock = e.target.checked; saveState(); syncWakeLock(); });
+
+      document.getElementById('exportBtn').addEventListener('click', () => {
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' }));
+        a.download = 'streamdeck-open-107.json';
+        a.click();
+      });
+      document.getElementById('importFile').addEventListener('change', async e => {
+        const f = e.target.files?.[0];
+        if (!f) return;
+        try {
+          const parsed = JSON.parse(await f.text());
+          if (!Array.isArray(parsed.slots) || parsed.slots.length !== TOTAL_SLOTS) return toast('JSON thiếu 107 ô');
+          state = { ...structuredClone(defaultState), ...parsed, slots: parsed.slots };
+          online = false;
+          saveState();
+          renderGrid();
+          renderProfileSelect();
+          renderPcInfo();
+          toast('Đã nhập JSON');
+        } catch (_) { toast('JSON không hợp lệ'); }
+      });
+      document.getElementById('resetBtn').addEventListener('click', () => {
+        state = structuredClone(defaultState);
+        online = false;
+        saveState();
+        renderGrid();
+        renderProfileSelect();
+        renderPcInfo();
+        toast('Đã đặt lại 107 ô');
+      });
+
+      document.getElementById('pyArea').value =
+`import hashlib, json, os, platform, socket, subprocess
+from http.server import BaseHTTPRequestHandler, HTTPServer
+try:
+    import psutil
+except Exception:
+    psutil = None
+
+HOST = socket.gethostname()
+CPU = platform.processor() or platform.machine() or "CPU"
+GPU = "GPU"
+RAM = f"{round(psutil.virtual_memory().total/(1024**3),1)} GB" if psutil else "RAM"
+PC_ID = "pc-" + hashlib.sha256(f"{HOST}|{CPU}".encode()).hexdigest()[:12]
+
+class H(BaseHTTPRequestHandler):
+    def do_GET(self):
+        if self.path == "/telemetry":
+            payload = {
+                "pcId": PC_ID, "hostname": HOST, "transport": "LAN",
+                "cpu": CPU, "gpu": GPU, "ram": RAM,
+                "cpuPct": psutil.cpu_percent(interval=0.2) if psutil else None,
+                "gpuPct": None, "ramPct": psutil.virtual_memory().percent if psutil else None,
+                "netPct": 12, "netLabel": "LAN"
+            }
+            self.send_response(200)
+            self.send_header("Content-Type", "application/json")
+            self.send_header("Access-Control-Allow-Origin", "*")
+            self.end_headers()
+            self.wfile.write(json.dumps(payload).encode())
+    def do_POST(self):
+        if self.path == "/cmd":
+            n = int(self.headers.get("Content-Length", 0))
+            data = json.loads(self.rfile.read(n) or b"{}")
+            if data.get("cmd") == "open_explorer" and platform.system() == "Windows":
+                subprocess.Popen(["explorer.exe"])
+            self.send_response(200)
+            self.send_header("Content-Type", "application/json")
+            self.send_header("Access-Control-Allow-Origin", "*")
+            self.end_headers()
+            self.wfile.write(b'{"ok":true}')
+
+HTTPServer(("0.0.0.0", 8765), H).serve_forever()`;
+
+      document.getElementById('copyPyBtn').addEventListener('click', async () => {
+        try { await navigator.clipboard?.writeText(document.getElementById('pyArea').value); toast('Đã copy Python Bridge'); }
+        catch (_) { toast('Không thể copy'); }
+      });
+
+      // Controls & Shortcuts
+      document.getElementById('prevBtn').addEventListener('click', () => { showAll = false; page = (page - 1 + Math.ceil(TOTAL_SLOTS / PER_PAGE)) % Math.ceil(TOTAL_SLOTS / PER_PAGE); renderGrid(); });
+      document.getElementById('nextBtn').addEventListener('click', () => { showAll = false; page = (page + 1) % Math.ceil(TOTAL_SLOTS / PER_PAGE); renderGrid(); });
+      document.getElementById('all107Btn').addEventListener('click', () => { showAll = !showAll; renderGrid(); });
+      document.getElementById('editBtn').addEventListener('click', () => { editMode = !editMode; renderGrid(); });
+      document.getElementById('fsBtn').addEventListener('click', async () => {
+        try {
+          if (!document.fullscreenElement) await document.documentElement.requestFullscreen();
+          else await document.exitFullscreen();
+        } catch (_) {}
+      });
+      document.addEventListener('fullscreenchange', syncWakeLock);
+
+      window.addEventListener('keydown', e => {
+        const tag = document.activeElement?.tagName;
+        if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+        if (e.key.toLowerCase() === 'e') { editMode = !editMode; renderGrid(); }
+        if (e.key.toLowerCase() === 'f') document.getElementById('fsBtn').click();
+      });
+
+      function tickClock() {
+        const now = new Date();
+        document.getElementById('clockHM').textContent = now.toTimeString().slice(0, 5);
+        document.getElementById('clockSec').textContent = String(now.getSeconds()).padStart(2, '0');
+        const days = ['Chủ Nhật', 'Thứ Hai', 'Thứ Ba', 'Thứ Tư', 'Thứ Năm', 'Thứ Sáu', 'Thứ Bảy'];
+        document.getElementById('clockDate').textContent = `${days[now.getDay()]}, ${now.getDate()} tháng ${now.getMonth() + 1}`;
+      }
+
+      tickClock();
+      renderGrid();
+      renderProfileSelect();
+      renderPcInfo();
+      pollBridge();
+      setInterval(tickClock, 1000);
+      setInterval(pollBridge, 3500);
+    })();
+  </script>
+</body>
+</html>
